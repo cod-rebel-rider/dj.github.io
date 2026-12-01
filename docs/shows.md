@@ -21,4 +21,4 @@
 
 | Data | Evento | Local | Cidade |
 |---|---|---|---|
-| 12/09/2026 | Invasão do Rock · Edição Paranoá | Boemia Gabriela | Paranoá/DF || Brasília/DF |
+| 12/09/2026 | Invasão do Rock · Edição Paranoá | Boemia Gabriela | Paranoá/DF |

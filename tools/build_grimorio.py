@@ -125,8 +125,31 @@ SMALLCAPS = {
     "ꜰ": "f", "ꜱ": "s",                        # Latin Extended-D
     "ᴀ": "a", "ᴄ": "c", "ᴇ": "e", "ᴏ": "o",   # Phonetic Extensions
     "ᴛ": "t", "ᴠ": "v",
+    "ᴜ": "u",
     "ɪ": "i", "ɴ": "n", "ʀ": "r", "ʙ": "b", "ʟ": "l",
 }
+
+# Nas páginas, o nome da banda sai como texto comum e o visual de small caps
+# vem do CSS (.sc). Assim leitores de tela e buscadores leem "Fallen
+# Evanescence Tributo" em vez de letra por letra. Em <title> e em atributos
+# entra só o texto, sem marcação.
+BAND_NAMES = [
+    ("ꜰᴀʟʟᴇɴ ᴇᴠᴀɴᴇꜱᴄᴇɴᴄᴇ ᴛʀɪʙᴜᴛᴏ", "Fallen Evanescence Tributo"),
+    ("ꜰᴀʟʟᴇɴ", "Fallen"),
+]
+
+
+def accessible_band_name(page_html: str) -> str:
+    def plain(text: str) -> str:
+        for fancy, normal in BAND_NAMES:
+            text = text.replace(fancy, normal)
+        return text
+
+    page_html = re.sub(r"<title>.*?</title>", lambda m: plain(m.group(0)), page_html, flags=re.S)
+    page_html = re.sub(r'="[^"]*"', lambda m: plain(m.group(0)), page_html)
+    for fancy, normal in BAND_NAMES:
+        page_html = page_html.replace(fancy, '<span class="sc">%s</span>' % normal)
+    return page_html
 
 
 def slugify(text: str) -> str:
@@ -194,7 +217,10 @@ def inline(raw: str) -> str:
 
     def _link(match: re.Match) -> str:
         url = html.escape(clean_url(match.group(2)), quote=True)
-        return '<a href="%s">%s</a>' % (url, match.group(1))
+        rel = ""
+        if url.startswith(("http://", "https://")):
+            rel = ' rel="nofollow noopener"' if "shopee." in url else ' rel="noopener"'
+        return '<a href="%s"%s>%s</a>' % (url, rel, match.group(1))
 
     text = RE_LINK.sub(_link, text)
     text = RE_BOLD.sub(r"<strong>\1</strong>", text)
@@ -487,7 +513,7 @@ def page_head(title: str, description: str, canonical: str, prefix: str, current
 <meta name="twitter:description" content="{url_desc}">
 <meta name="twitter:image" content="{og_image}">
 
-<link rel="icon" href="{prefix}assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{prefix}assets/images/favicon.png" type="image/png">
 <link rel="stylesheet" href="{prefix}assets/css/style.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -497,10 +523,7 @@ def page_head(title: str, description: str, canonical: str, prefix: str, current
 
 <header class="site-head">
   <div class="wrap site-head__inner">
-    <a class="brand" href="{prefix}index.html">
-      <span class="brand__mark" aria-hidden="true">//</span>
-      <span>Cod Rebel DJ<span class="brand__sub">Rock · Funk · Electronic</span></span>
-    </a>
+    <a class="brand" href="{prefix}index.html"><img class="brand__logo" src="{prefix}assets/images/logo2.png" alt="Cod Rebel DJ" width="480" height="160" decoding="async"></a>
 
     <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="menu">
       <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -536,7 +559,7 @@ def site_footer(prefix: str) -> str:
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col">
-        <p class="foot-brand"><span>//</span> Cod Rebel DJ</p>
+        <p class="foot-brand"><img class="foot-brand__logo" src="{prefix}assets/images/logo.png" alt="Cod Rebel DJ" width="480" height="480" loading="lazy" decoding="async"></p>
         <p>Rock para bater. Funk para dançar. Industrial para pesar. Tecnologia para experimentar.</p>
         <p class="small"><span class="status-dot" aria-hidden="true"></span>Em construção, documentado em tempo real.</p>
       </div>
@@ -575,7 +598,7 @@ def site_footer(prefix: str) -> str:
 
 def page(title: str, description: str, canonical: str, current: str,
          prefix: str, content: str) -> str:
-    return "\n".join([
+    return accessible_band_name("\n".join([
         page_head(title, description, canonical, prefix, current),
         '<main id="conteudo">',
         content,
@@ -585,7 +608,7 @@ def page(title: str, description: str, canonical: str, current: str,
         "</body>",
         "</html>",
         "",
-    ])
+    ]))
 
 
 def crumbs(prefix: str, title: str) -> str:
