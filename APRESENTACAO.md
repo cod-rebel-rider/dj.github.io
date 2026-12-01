@@ -103,7 +103,6 @@ Entre as experiências realizadas estão:
 * Toinha Brasil Show · SOF Sul, Brasília
 * Galpão 17 · Guará
 * Boemia Gabriela · Paranoá
-* Evento do Governo · Guará
 
 ### Estrutura atual
 
@@ -289,7 +288,7 @@ Esses materiais permanecem protegidos pelos direitos autorais aplicáveis, salvo
 
 ## 👤 Autor
 
-**Arthur Rodrigues**
+**Matheus Rodrigues**
 
 **Cod Rebel DJ**
 

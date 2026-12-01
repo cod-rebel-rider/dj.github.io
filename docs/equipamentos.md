@@ -4,6 +4,8 @@ Inventário atual dos equipamentos utilizados na preparação musical, apresenta
 
 ## 🎛️ Equipamentos e acessórios
 
+> Os links abaixo são links de afiliado da Shopee: se você comprar por eles, eu ganho uma pequena comissão, sem custo extra para você.
+
 * [Capa Bag Case Teclado 5/8 PSR Acolchoada Impermeável](https://s.shopee.com.br/3B7dymfX1j)
 * [Cabo Áudio Estéreo P2 → 2× P10 Mono Vention](https://s.shopee.com.br/4fwRlXZoz2)
 * [Cabo para Guitarra e Violão 3 m, P10 → P10, Blindado Têxtil](https://s.shopee.com.br/4qFrxqZBe5)
