@@ -679,6 +679,18 @@ button { font: inherit; color: inherit; }
   background: var(--bg-2);
 }
 .frame img, .frame svg { width: 100%; height: auto; }
+.frame img { display: block; }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery li { margin: 0; }
+.gallery .frame { margin: 0; height: 100%; }
+.gallery .frame img { aspect-ratio: 3 / 4; object-fit: cover; }
 .frame__cap {
   padding: .7rem .85rem;
   border-top: 1px solid var(--line);

@@ -219,7 +219,7 @@ def inline(raw: str) -> str:
         url = html.escape(clean_url(match.group(2)), quote=True)
         rel = ""
         if url.startswith(("http://", "https://")):
-            rel = ' rel="nofollow noopener"' if "shopee." in url else ' rel="noopener"'
+            rel = ' rel="sponsored nofollow noopener"' if "shopee." in url else ' rel="noopener"'
         return '<a href="%s"%s>%s</a>' % (url, rel, match.group(1))
 
     text = RE_LINK.sub(_link, text)
@@ -496,7 +496,7 @@ def page_head(title: str, description: str, canonical: str, prefix: str, current
 <meta name="description" content="{url_desc}">
 <link rel="canonical" href="{canonical}">
 <meta name="theme-color" content="#08080a">
-<meta name="author" content="Arthur Rodrigues">
+<meta name="author" content="Cod Rebel DJ">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cod Rebel DJ">
@@ -574,6 +574,10 @@ def site_footer(prefix: str) -> str:
       <div class="foot-col">
         <h2>Mais do site</h2>
         <ul class="foot-list">
+          <li><a href="{prefix}presskit.html">Press kit</a></li>
+          <li><a href="https://www.instagram.com/cod_rebel_rider/" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@cod_rebel_rider" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.youtube.com/@cod-rebel-rider" rel="noopener">YouTube</a></li>
           <li><a href="{prefix}grimorio.html">Grimório completo</a></li>
           <li><a href="{REPO_URL}" rel="noopener">Repositório no GitHub</a></li>
           <li><a href="https://github.com/cod-rebel-rider/hercules-dj-control-air-docs" rel="noopener">Mapeamento Hercules DJ Control Air</a></li>
@@ -585,7 +589,7 @@ def site_footer(prefix: str) -> str:
     </div>
 
     <div class="foot-bottom">
-      <p>© 2026 Cod Rebel DJ · Arthur Rodrigues</p>
+      <p>© 2026 Cod Rebel DJ</p>
       <ul>
         <li>Código: MIT</li>
         <li>Identidade e conteúdo: todos os direitos reservados</li>
@@ -786,6 +790,7 @@ STATIC_PAGES = [
     ("projetos/sets/index.html", "projetos/sets/"),
     ("grimorio.html", "grimorio.html"),
     ("contato.html", "contato.html"),
+    ("presskit.html", "presskit.html"),
     ("apoie.html", "apoie.html"),
 ]
 

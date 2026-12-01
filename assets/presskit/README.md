@@ -1,30 +1,19 @@
 # assets/presskit
 
-Material para contratantes, produtores e imprensa.
+Material para contratantes, produtores e imprensa. A página pública é `presskit.html`.
 
-## Situação atual
+## O que tem aqui
 
-O presskit **ainda não foi produzido**. Este diretório existe como área
-reservada para ele. Nada aqui é fictício: o que não estiver documentado no
-repositório não deve ser criado.
+- `cod-rebel-dj-logo.png`: logo quadrado em alta (fundo transparente);
+- `cod-rebel-dj-logo-horizontal.png`: logo horizontal em alta (fundo transparente).
 
-## O que deve entrar aqui
+As fotos ficam em `assets/images/fotos/` e são as mesmas usadas no site e no press kit.
 
-- `presskit-cod-rebel-dj.pdf`: apresentação curta do projeto (1 a 2 páginas);
-- logotipo em vetor e em PNG com fundo transparente;
-- fotos de alta resolução com crédito;
-- release curto (1 parágrafo) e release longo (1 página);
-- ficha técnica: formatos de apresentação, duração, estrutura necessária;
-- rider técnico: o que o contratante precisa fornecer.
+## Ainda falta
 
-## Onde estão as informações-base
-
-O conteúdo para montar o presskit já existe no repositório:
-
-- `docs/cod-rebel-dj.md`: identidade, estilos, referências e formatos;
-- `docs/equipamentos.md`: estrutura própria e o que falta;
-- `docs/shows.md`: registros de apresentações;
-- `APRESENTACAO.md`: serviços, experiência acumulada e possibilidades de atuação.
+- `presskit-cod-rebel-dj.pdf` (a página `presskit.html` pode ser impressa em PDF pelo navegador);
+- crédito do fotógrafo nas fotos, quando houver;
+- logo em vetor.
 
 ## Regra
 

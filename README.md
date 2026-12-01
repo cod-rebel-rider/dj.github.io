@@ -1,6 +1,6 @@
 # Cod Rebel DJ
 
-Site oficial do **Cod Rebel DJ** (Arthur Rodrigues): Rock, Funk, Automotivo, Industrial e
+Site oficial do **Cod Rebel DJ** (Matheus Rodrigues): Rock, Funk, Automotivo, Industrial e
 eletrônico no mesmo set.
 
 O site reúne a apresentação do trabalho, os formatos de apresentação, os projetos, os
@@ -38,6 +38,7 @@ Princípios que o código respeita:
 ├── projetos.html              status de cada frente
 ├── grimorio.html              índice do Grimório Digital (gerado)
 ├── contato.html               contratação, imprensa e parcerias
+├── presskit.html              release, rider técnico, fotos e logo para download
 ├── apoie.html                 apoio e transparência
 ├── 404.html                   página de erro do GitHub Pages
 ├── sitemap.xml                gerado
@@ -208,6 +209,7 @@ sem estilo.
 | Status dos projetos | `projetos.html` |
 | Páginas de projeto | `projetos/bailao-do-rock/index.html`, `projetos/sets/index.html` |
 | Contratação, imprensa e parcerias | `contato.html` |
+| Press kit (release, rider, fotos) | `presskit.html` |
 | Apoio e transparência | `apoie.html` |
 | Erro 404 | `404.html` |
 | Índice e registro dos documentos | `tools/build_grimorio.py` (`DOCS`, `CATEGORIES`) |
