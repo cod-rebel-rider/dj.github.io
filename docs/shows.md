@@ -31,4 +31,5 @@
 
 | Data | Evento | Local | Cidade |
 |---|---|---|---|
+| 26/09/2026 | Alternative Nu Metal Night | Moto Rock Cia | Taguatinga/DF |
 | 12/09/2026 | Invasão do Rock · Edição Paranoá | Boemia Gabriela | Paranoá/DF |
