@@ -45,6 +45,24 @@
     });
   }
 
+  /* --- agenda: esconde datas que já passaram ------------------------------
+     A lista é gerada a partir de docs/shows.md. Se ninguém rodar o gerador
+     depois de um show, a data vencida some sozinha no navegador. */
+  var today = new Date();
+  var iso = today.getFullYear() + '-' +
+    ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var agendas = document.querySelectorAll('[data-agenda]');
+  for (var a = 0; a < agendas.length; a++) {
+    var items = agendas[a].querySelectorAll('[data-date]');
+    var left = 0;
+    for (var d = 0; d < items.length; d++) {
+      if (items[d].getAttribute('data-date') < iso) items[d].hidden = true;
+      else left++;
+    }
+    var empty = agendas[a].parentNode.querySelector('[data-agenda-empty]');
+    if (!left && empty) { empty.hidden = false; agendas[a].hidden = true; }
+  }
+
   /* --- entrada discreta de elementos ------------------------------------- */
   var targets = document.querySelectorAll('[data-reveal]');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

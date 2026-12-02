@@ -297,7 +297,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 460px) {
-  .head__cta { display: none; }
+  .site-head .head__cta { display: none; }
   .brand { font-size: .85rem; }
 }
 
@@ -930,3 +930,143 @@ button { font: inherit; color: inherit; }
 
 
 
+
+/* 17. TRÊS NÍVEIS: BASTIDORES, AGENDA E FOTO DE CAPA
+   ========================================================================== */
+/* Link "Bastidores" no menu principal: separado do resto, para o visitante
+   entender que ali começa outra parte do site. */
+.nav__sep { padding-left: 1.35rem; border-left: 1px solid var(--line-2); }
+.nav__link--alt { color: var(--muted); }
+.nav__link--alt::before { content: "// "; color: var(--red); }
+.nav__link--on { color: var(--red-2); border-bottom-color: var(--red); }
+@media (max-width: 1024px) {
+  .nav__sep { padding-left: 0; border-left: 0; margin-top: .5rem; }
+}
+
+/* barra própria dos bastidores, logo abaixo do menu principal */
+.subnav { border-top: 1px solid var(--line); background: var(--bg-2); }
+.subnav__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.5rem;
+  padding-block: .55rem;
+}
+.subnav__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--red-2);
+}
+.subnav__title span { color: var(--muted); }
+.subnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.1rem;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.subnav__list li { margin: 0; }
+.subnav__list a {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.subnav__list a[aria-current="page"] { color: var(--red-2); }
+@media (max-width: 640px) {
+  .subnav__title span { display: none; }
+  .subnav__list { margin-left: 0; }
+}
+
+/* foto ao lado do título (home e bastidores) */
+@media (min-width: 860px) {
+  .split--media { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; }
+}
+.frame--tall img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+.hero__photo { margin: 0; max-width: 26rem; justify-self: center; width: 100%; }
+
+.hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.2rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hero__facts li { margin: 0; }
+.hero__facts b { color: var(--red-2); }
+
+/* agenda (gerada de docs/shows.md) */
+.agenda { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.agenda__item {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.agenda__date {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.agenda__date b { display: block; font-size: 1.35rem; letter-spacing: 0; color: var(--red-2); }
+.agenda__title { margin: 0 0 .2rem; font-weight: 700; color: var(--ink); }
+.agenda__meta { margin: 0; font-size: .9rem; color: var(--muted); }
+.agenda__empty { color: var(--muted); }
+
+
+/* 18. LINK NA BIO (nível 1): página única, sem menu nem rodapé
+   ========================================================================== */
+.bio {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 7vw, 3.5rem) 1rem 3rem;
+  text-align: center;
+}
+.bio__avatar {
+  width: 8.5rem;
+  height: 8.5rem;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  border: 2px solid var(--red);
+  box-shadow: 0 0 0 6px var(--red-dim);
+}
+.bio__logo { width: min(100%, 15rem); margin: 0 auto .6rem; }
+.bio__tagline {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: .3rem;
+}
+.bio__links { list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; gap: .7rem; }
+.bio__links li { margin: 0; }
+.bio__links .btn { display: flex; justify-content: center; width: 100%; padding-block: .95rem; }
+.bio__section { margin-top: 2.2rem; text-align: left; }
+.bio__section .label { text-align: center; margin-bottom: .6rem; }
+.bio__social { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem 1.2rem; list-style: none; margin: 2rem 0 0; padding: 0; }
+.bio__social li { margin: 0; }
+.bio__social a { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.bio__foot { margin-top: 2.5rem; font-size: .75rem; color: var(--muted); }
+.bio .agenda__item { grid-template-columns: 5.5rem minmax(0, 1fr); }
+@media (min-width: 700px) {
+  .gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
