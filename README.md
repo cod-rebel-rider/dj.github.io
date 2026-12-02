@@ -28,15 +28,33 @@ Princípios que o código respeita:
 
 ---
 
+## Os três níveis do site
+
+O site é dividido por público, para cada pessoa achar o que procura sem atravessar o resto:
+
+| Nível | Para quem | Onde | Como aparece |
+| --- | --- | --- | --- |
+| 1 · Link na bio | quem chega pelo Instagram, TikTok ou YouTube | `bio/` | página única, sem menu nem rodapé: contratar, agenda, redes |
+| 2 · O trabalho | fãs, produtores e contratantes | `index.html`, `sobre.html`, `shows.html`, `presskit.html`, `contato.html` | menu principal |
+| 3 · Bastidores | outros DJs e profissionais da música | `grimorio.html` (visão geral), `grimorio/`, `projetos.html`, `projetos/`, `apoie.html` | um único link "Bastidores" no menu, com barra própria dentro da seção |
+
+O link para colocar na bio é `https://cod-rebel-rider.github.io/dj.github.io/bio/`.
+
+Regra para crescer sem poluir: conteúdo técnico, de processo ou de documentação vai para os
+bastidores; o menu principal só ganha item novo se for algo que fã ou contratante procura.
+
+---
+
 ## Estrutura
 
 ```text
 /
-├── index.html                 home
+├── index.html                 home (nível 2)
+├── bio/index.html             link na bio (nível 1)
 ├── sobre.html                 identidade, método e direção
 ├── shows.html                 agenda e registros de apresentações
 ├── projetos.html              status de cada frente
-├── grimorio.html              índice do Grimório Digital (gerado)
+├── grimorio.html              visão geral dos bastidores + índice do Grimório (gerado)
 ├── contato.html               contratação, imprensa e parcerias
 ├── presskit.html              release, rider técnico, fotos e logo para download
 ├── apoie.html                 apoio e transparência
@@ -154,7 +172,7 @@ Antes de publicar qualquer alteração:
 2. confira `git diff` nos arquivos gerados (diff aparecendo sem mudança em `docs/` indica
    que algo ficou fora de sincronia);
 3. sirva o site localmente e navegue pelas páginas, incluindo o Grimório;
-4. confira os links do rodapé, as âncoras (`contato.html#booking`, `index.html#situacao`)
+4. confira os links do rodapé, as âncoras (`contato.html#booking`, `index.html#agenda`)
    e a página 404;
 5. valide `sitemap.xml`, que o gerador escreve a partir das páginas existentes no disco.
 
@@ -205,7 +223,8 @@ sem estilo.
 | --- | --- |
 | Home | `index.html` |
 | Identidade, método e direção | `sobre.html` |
-| Agenda e registros de shows | `shows.html` |
+| Agenda e registros de shows | `docs/shows.md` primeiro (ver "Registrar um show") e depois `shows.html` |
+| Link na bio | `bio/index.html` |
 | Status dos projetos | `projetos.html` |
 | Páginas de projeto | `projetos/bailao-do-rock/index.html`, `projetos/sets/index.html` |
 | Contratação, imprensa e parcerias | `contato.html` |
@@ -217,15 +236,32 @@ sem estilo.
 
 Pontos que valem para qualquer edição:
 
-* **cabeçalho e rodapé se repetem** em todas as páginas. Nas páginas da raiz eles são
-  escritos à mão; no Grimório vêm de `page_head()` e `site_footer()` em
-  `tools/build_grimorio.py`. Mudança de rodapé pede as duas pontas;
-* os `id` de seção (`#booking`, `#situacao`, `#projetos`, `#fechar`) são usados em links
-  internos. Não renomeie sem atualizar quem aponta para eles;
+* **cabeçalho e rodapé saem do gerador** em todas as páginas (menos `bio/` e `404.html`):
+  `site_header()` e `site_footer()` em `tools/build_grimorio.py`. Nas páginas escritas à
+  mão o gerador troca só o bloco `<header class="site-head">` e o `<footer class="site-foot">`,
+  sem mexer no conteúdo. Para mudar o menu, edite `NAV` (nível 2) ou `BASTIDORES_NAV`
+  (nível 3) e rode o gerador. Página nova escrita à mão entra em `HAND_PAGES`;
+* `404.html` usa caminhos absolutos e tem o menu escrito à mão: atualize junto;
+* os `id` de seção (`#booking`, `#agenda`, `#fotos`, `#fechar`, `#documentos`) são usados em
+  links internos. Não renomeie sem atualizar quem aponta para eles;
 * cada página tem **um único `<h1>`**, além de `<title>`, `description` e `canonical`
   próprios. Mantenha o padrão ao criar página nova;
-* a lista de navegação existe em dois lugares: `NAV`, no gerador, e o bloco `<nav>` das
-  páginas escritas à mão. As duas precisam continuar iguais.
+
+### Registrar um show
+
+`docs/shows.md` é a fonte. A tabela `## Agenda` dele alimenta a agenda da home e do link na
+bio automaticamente.
+
+1. show confirmado: adicione uma linha na tabela `## Agenda` de `docs/shows.md`
+   (`DD/MM/AAAA · 20h | Evento | Projeto | Local | Cidade`);
+2. rode `python3 tools/build_grimorio.py` (atualiza Grimório, home e `bio/`);
+3. em `shows.html`, adicione o card em `#agenda` com os detalhes (formato, ingresso);
+4. depois do show: mova a linha da Agenda para a tabela do ano em `docs/shows.md`, rode o
+   gerador de novo e mova o card de `shows.html` para "Onde já rolou", ajustando as contagens
+   (home `hero__facts`, `shows.html`).
+
+Datas vencidas somem sozinhas da home e da bio, mesmo que ninguém rode o gerador. O que fica
+entre `<!-- agenda:inicio ... -->` e `<!-- agenda:fim -->` não deve ser editado à mão.
 
 ### Tom dos textos
 

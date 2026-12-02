@@ -21,7 +21,9 @@ Não precisa instalar nada: usa apenas a biblioteca padrão do Python 3.9+.
 | Saída | Origem |
 | --- | --- |
 | `grimorio/<slug>.html` | cada arquivo `.md` registrado em `DOCS` |
-| `grimorio.html` | índice montado a partir de `DOCS` e `CATEGORIES` |
+| `grimorio.html` | visão geral dos bastidores, com o índice montado a partir de `DOCS` e `CATEGORIES` |
+| cabeçalho e rodapé das páginas escritas à mão | `site_header()` e `site_footer()`, nas páginas de `HAND_PAGES` |
+| agenda da home e de `bio/` | tabela `## Agenda` de `docs/shows.md`, entre os comentários `agenda:inicio` e `agenda:fim` |
 | `sitemap.xml` | todas as páginas do site que existem no disco |
 | `robots.txt` | aponta para o sitemap |
 

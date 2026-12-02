@@ -468,22 +468,81 @@ def md_to_html(markdown: str, skip_first_h1: bool = False) -> tuple[str, list[tu
 # Modelos de página (mesma marcação das páginas escritas à mão)
 # ---------------------------------------------------------------------------
 
+# Nível 2: o trabalho como DJ (fãs e contratantes). Fica enxuto de propósito.
 NAV = [
     ("index.html", "Início", "inicio"),
     ("sobre.html", "Sobre", "sobre"),
     ("shows.html", "Shows", "shows"),
-    ("projetos.html", "Projetos", "projetos"),
-    ("grimorio.html", "Grimório", "grimorio"),
+    ("presskit.html", "Press kit", "presskit"),
     ("contato.html", "Contato", "contato"),
+]
+
+# Nível 3: bastidores (DJs e profissionais da música). Um único link no menu
+# principal e uma barra própria dentro da seção.
+BASTIDORES = ("grimorio.html", "Bastidores", "bastidores")
+BASTIDORES_NAV = [
+    ("grimorio.html", "Visão geral", "visao"),
+    ("grimorio.html#documentos", "Grimório", "grimorio"),
+    ("projetos.html", "Projetos", "projetos"),
     ("apoie.html", "Apoie", "apoie"),
 ]
+
+SOCIAL = [
+    ("https://www.instagram.com/cod_rebel_rider/", "Instagram"),
+    ("https://www.tiktok.com/@cod_rebel_rider", "TikTok"),
+    ("https://www.youtube.com/@cod-rebel-rider", "YouTube"),
+]
+
+WHATSAPP_URL = ("https://wa.me/5561982754311?text=Ol%C3%A1%2C%20Cod%20Rebel%20DJ!"
+                "%20Quero%20falar%20sobre%20um%20evento.")
 
 
 def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def page_head(title: str, description: str, canonical: str, prefix: str, current: str) -> str:
+def site_header(prefix: str, current: str, sub: str | None = None) -> str:
+    """Cabeçalho comum. `sub` liga a barra de bastidores (nível 3)."""
+    href, label, key = BASTIDORES
+    alt_current = ' aria-current="page"' if current == key and sub == "visao" else ""
+    in_section = " nav__link--on" if current == key else ""
+    subbar = ""
+    if current == key:
+        items = []
+        for s_href, s_label, s_key in BASTIDORES_NAV:
+            attrs = ' aria-current="page"' if s_key == sub else ""
+            items.append('        <li><a href="%s%s"%s>%s</a></li>' % (prefix, s_href, attrs, s_label))
+        subbar = f"""
+  <nav class="subnav" aria-label="Bastidores">
+    <div class="wrap subnav__inner">
+      <p class="subnav__title">// Bastidores <span>· para DJs e profissionais da música</span></p>
+      <ul class="subnav__list">
+{chr(10).join(items)}
+      </ul>
+    </div>
+  </nav>"""
+    return f"""<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="{prefix}index.html"><img class="brand__logo" src="{prefix}assets/images/logo2.png" alt="Cod Rebel DJ" width="480" height="160" decoding="async"></a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="menu">
+      <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      Menu
+    </button>
+
+    <a class="btn btn--primary head__cta" href="{prefix}contato.html#booking">Contratar</a>
+
+    <nav class="nav" id="menu" aria-label="Navegação principal">
+      <ul class="nav__list">
+{nav_items(prefix, current)}        <li class="nav__sep"><a class="nav__link nav__link--alt{in_section}" href="{prefix}{href}"{alt_current}>{label}</a></li>
+      </ul>
+    </nav>
+  </div>{subbar}
+</header>"""
+
+
+def page_head(title: str, description: str, canonical: str, prefix: str, current: str,
+              sub: str | None = None) -> str:
     url_title = esc(title)
     url_desc = esc(description)
     og_image = SITE_URL + "assets/images/og.png"
@@ -521,23 +580,7 @@ def page_head(title: str, description: str, canonical: str, prefix: str, current
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<header class="site-head">
-  <div class="wrap site-head__inner">
-    <a class="brand" href="{prefix}index.html"><img class="brand__logo" src="{prefix}assets/images/logo2.png" alt="Cod Rebel DJ" width="480" height="160" decoding="async"></a>
-
-    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="menu">
-      <span class="nav-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
-      Menu
-    </button>
-
-    <a class="btn btn--primary head__cta" href="{prefix}contato.html#booking">Contratar</a>
-
-    <nav class="nav" id="menu" aria-label="Navegação principal">
-      <ul class="nav__list">
-{nav_items(prefix, current)}      </ul>
-    </nav>
-  </div>
-</header>
+{site_header(prefix, current, sub)}
 """
 
 
@@ -551,39 +594,39 @@ def nav_items(prefix: str, current: str) -> str:
 
 
 def site_footer(prefix: str) -> str:
-    links = "\n".join(
-        '          <li><a href="%s%s">%s</a></li>' % (prefix, href, label)
-        for href, label, _ in NAV
-    )
+    def li(href: str, label: str, external: bool = False) -> str:
+        if external:
+            return '          <li><a href="%s" rel="noopener">%s</a></li>' % (href, label)
+        return '          <li><a href="%s%s">%s</a></li>' % (prefix, href, label)
+
+    trabalho = [li(h, l) for h, l, _ in NAV]
+    trabalho.append(li(WHATSAPP_URL, "Chamar no WhatsApp", True))
+    bastidores = [li("grimorio.html", "Visão geral")]
+    bastidores += [li(h, l) for h, l, k in BASTIDORES_NAV if k != "visao"]
+    bastidores.append(li(REPO_URL, "Código do site no GitHub", True))
+    bastidores.append(li("https://github.com/cod-rebel-rider/hercules-dj-control-air-docs",
+                         "Mapeamento Hercules DJ Control Air", True))
+    social = " · ".join('<a href="%s" rel="noopener">%s</a>' % (h, l) for h, l in SOCIAL)
     return f"""<footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-col">
         <p class="foot-brand"><img class="foot-brand__logo" src="{prefix}assets/images/logo.png" alt="Cod Rebel DJ" width="480" height="480" loading="lazy" decoding="async"></p>
         <p>Rock para bater. Funk para dançar. Industrial para pesar. Tecnologia para experimentar.</p>
-        <p class="small"><span class="status-dot" aria-hidden="true"></span>Em construção, documentado em tempo real.</p>
+        <p class="small">{social}</p>
       </div>
 
       <div class="foot-col">
-        <h2>Navegar</h2>
+        <h2>O trabalho</h2>
         <ul class="foot-list">
-{links}
+{chr(10).join(trabalho)}
         </ul>
       </div>
 
       <div class="foot-col">
-        <h2>Mais do site</h2>
+        <h2>Bastidores</h2>
         <ul class="foot-list">
-          <li><a href="{prefix}presskit.html">Press kit</a></li>
-          <li><a href="https://www.instagram.com/cod_rebel_rider/" rel="noopener">Instagram</a></li>
-          <li><a href="https://www.tiktok.com/@cod_rebel_rider" rel="noopener">TikTok</a></li>
-          <li><a href="https://www.youtube.com/@cod-rebel-rider" rel="noopener">YouTube</a></li>
-          <li><a href="{prefix}grimorio.html">Grimório completo</a></li>
-          <li><a href="{REPO_URL}" rel="noopener">Repositório no GitHub</a></li>
-          <li><a href="https://github.com/cod-rebel-rider/hercules-dj-control-air-docs" rel="noopener">Mapeamento Hercules DJ Control Air</a></li>
-          <li><a href="{prefix}shows.html">Shows registrados</a></li>
-          <li><a href="{prefix}contato.html">Contato</a></li>
-          <li><a href="{prefix}apoie.html">Apoie o trabalho</a></li>
+{chr(10).join(bastidores)}
         </ul>
       </div>
     </div>
@@ -596,14 +639,13 @@ def site_footer(prefix: str) -> str:
       </ul>
     </div>
   </div>
-</footer>
-"""
+</footer>"""
 
 
 def page(title: str, description: str, canonical: str, current: str,
-         prefix: str, content: str) -> str:
+         prefix: str, content: str, sub: str | None = None) -> str:
     return accessible_band_name("\n".join([
-        page_head(title, description, canonical, prefix, current),
+        page_head(title, description, canonical, prefix, current, sub),
         '<main id="conteudo">',
         content,
         "</main>",
@@ -619,91 +661,137 @@ def crumbs(prefix: str, title: str) -> str:
     return f"""<nav aria-label="Trilha de navegação">
   <ol class="crumbs">
     <li><a href="{prefix}index.html">Início</a></li>
-    <li><a href="{prefix}grimorio.html">Grimório</a></li>
+    <li><a href="{prefix}grimorio.html">Bastidores</a></li>
     <li>{esc(title)}</li>
   </ol>
 </nav>"""
 
 
 def build_page_index(ordered: list[Doc]) -> str:
-    """Índice gerado a partir do registro de documentos (docs/*.md)."""
-    groups = []
-    for key, name, description in CATEGORIES:
-        docs = [doc for doc in ordered if doc.cat == key]
-        if not docs:
-            continue
-        cards = []
-        for pos, doc in enumerate(docs, start=1):
-            cards.append(f"""        <article class="row">
-          <p class="row__index">/{pos:02d}</p>
+    """Página de entrada dos bastidores (nível 3): projetos, Grimório e código."""
+    cat_names = dict((key, name) for key, name, _ in CATEGORIES)
+    cards = []
+    for doc in ordered:
+        cards.append(f"""        <article class="row">
+          <p class="row__index">// {esc(cat_names.get(doc.cat, doc.cat))}</p>
           <h3 class="row__title"><a href="grimorio/{doc.slug}.html">{esc(doc.title)}</a></h3>
           <p class="row__text">{esc(doc.summary)}</p>
         </article>""")
-        groups.append(f"""      <section style="margin-bottom: clamp(2rem, 5vw, 3rem);">
-        <h2 class="label">// {esc(name)}</h2>
-        <p class="muted small" style="margin: -.4rem 0 1rem;">{esc(description)}</p>
-        <div class="rows rows--2">
-{chr(10).join(cards)}
-        </div>
-      </section>""")
 
-    listing = "\n".join(
-        "            <p class=\"terminal__line\"><a href=\"grimorio/%s.html\">%s</a>"
-        "<span class=\"c\">  abrir registro</span></p>" % (doc.slug, esc(doc.title))
-        for doc in ordered
-    )
-
-    content = f"""  <section class="section">
+    content = f"""  <section class="section section--tight">
     <div class="wrap">
-{crumbs("", "Grimório")}
+<nav aria-label="Trilha de navegação">
+  <ol class="crumbs">
+    <li><a href="index.html">Início</a></li>
+    <li>Bastidores</li>
+  </ol>
+</nav>
 
+      <div class="split split--media">
+        <div class="section__head">
+          <p class="label">// Bastidores <span>· para DJs e profissionais da música</span></p>
+          <h1 class="section__title">O processo, aberto</h1>
+          <p class="lede" style="margin-top: 1rem;">
+            Essa parte do site é para quem também mexe com música: DJ, banda, técnico, produtor.
+            Aqui eu abro o que normalmente fica escondido: equipamento, roteamento de áudio,
+            como eu monto um set, os projetos em andamento e o que eu aprendi errando.
+          </p>
+          <div class="note" style="margin-top: 1.5rem;">
+            <p class="note__title">Por onde começar</p>
+            <ul class="foot-list">
+              <li><a href="grimorio/equipamentos.html">Equipamentos</a> <span class="muted">· o setup e o que falta</span></li>
+              <li><a href="grimorio/aprendizados.html">Aprendizados</a> <span class="muted">· MIDI, roteamento e lições de palco</span></li>
+              <li><a href="projetos/sets/index.html">Sets autorais</a> <span class="muted">· como um set é montado</span></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="frame frame--tall" style="margin: 0;">
+          <img src="assets/images/fotos/cod-rebel-dj-conversando.jpg" alt="Cod Rebel DJ conversando diante de um microfone" width="1025" height="1536" loading="lazy" decoding="async">
+          <figcaption class="frame__cap">Falando de processo</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--panel" id="projetos">
+    <div class="wrap">
+      <div class="section__head">
+        <p class="label">// Projetos</p>
+        <h2 class="section__title">O que eu venho construindo</h2>
+        <p class="section__note">Cada frente pelo que ela é hoje, sem inventar o que ainda não aconteceu.</p>
+      </div>
+      <div class="rows rows--3">
+        <article class="row row--panel">
+          <h3 class="row__title"><a href="projetos/sets/index.html">Sets autorais</a></h3>
+          <p class="row__text">Como um set é montado, o que ele carrega e o equipamento usado.</p>
+        </article>
+        <article class="row row--panel">
+          <h3 class="row__title"><a href="projetos/bailao-do-rock/index.html">Bailão do Rock</a></h3>
+          <p class="row__text">Evento e projeto baseado na mistura de Rock + Funk.</p>
+        </article>
+        <article class="row row--panel">
+          <h3 class="row__title"><a href="projetos.html">Todos os projetos</a></h3>
+          <p class="row__text">Status de cada frente: Cod Rebel DJ, produção e ꜰᴀʟʟᴇɴ ᴇᴠᴀɴᴇꜱᴄᴇɴᴄᴇ ᴛʀɪʙᴜᴛᴏ.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="documentos">
+    <div class="wrap">
       <div class="section__head">
         <p class="label">// Grimório <span>· caderno de campo</span></p>
-        <h1 class="section__title">Caderno de campo, aberto</h1>
-        <p class="lede" style="margin-top: 1rem;">
-          Aqui está o que eu escrevo sobre o trabalho, do jeito que eu escrevi: identidade,
-          repertório, shows, equipamentos, projetos e o que eu aprendi apanhando. Não é bastidor
-          editado, inclusive nas partes que ainda estão em branco.
+        <h2 class="section__title">{len(ordered)} documentos, do jeito que eu escrevi</h2>
+        <p class="section__note">
+          Identidade, repertório, shows, equipamentos, projetos e aprendizados. Nada foi
+          inventado para ficar bonito: se a informação ainda não existe, o buraco aparece.
         </p>
       </div>
-
-      <div class="split">
-        <div class="terminal">
-          <div class="terminal__bar">
-            <span>grimório · registros</span>
-            <span>{len(ordered)} registros</span>
-          </div>
-          <div class="terminal__body">
-{listing}
-          </div>
-        </div>
-
-        <div class="note">
-          <p class="note__title">O que tem aqui dentro</p>
-          <p>
-            Identidade, repertório, trajetória, shows, equipamentos, projetos e o que eu aprendi
-            na prática. Também tem espaço em branco: parte disso ainda está sendo preenchida.
-          </p>
-          <p class="small">
-            Nada foi inventado para ficar bonito. Se a informação não existe, o buraco aparece.
-          </p>
-        </div>
+      <div class="rows rows--2">
+{chr(10).join(cards)}
       </div>
+    </div>
+  </section>
 
-      <div style="margin-top: clamp(2.5rem, 6vw, 4rem);">
-{chr(10).join(groups)}
+  <section class="section section--panel">
+    <div class="wrap">
+      <div class="split split--even">
+        <div>
+          <p class="label">// Código aberto</p>
+          <h2 class="section__title" style="font-size: 1.5rem;">Pode copiar o método</h2>
+          <p class="muted" style="margin-top: .9rem;">
+            O código deste site e o mapeamento MIDI que eu uso na controladora estão abertos.
+            A marca e o conteúdo continuam meus.
+          </p>
+          <ul class="btn-row" style="margin-top: 1.25rem;">
+            <li><a class="btn" href="{REPO_URL}" rel="noopener">Código do site</a></li>
+            <li><a class="btn" href="https://github.com/cod-rebel-rider/hercules-dj-control-air-docs" rel="noopener">Mapeamento Hercules</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">// Apoie</p>
+          <h2 class="section__title" style="font-size: 1.5rem;">Ainda falta estrutura</h2>
+          <p class="muted" style="margin-top: .9rem;">
+            Meu setup dá conta de tocar, mas ainda falta sistema de som, iluminação e microfone.
+            Quem apoia acompanha tudo sendo registrado aqui.
+          </p>
+          <ul class="btn-row" style="margin-top: 1.25rem;">
+            <li><a class="btn" href="apoie.html">Como apoiar</a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>"""
 
     return page(
-        "Grimório · meu caderno de campo",
-        "Meu caderno de campo: identidade, repertório, trajetória, shows, equipamentos, "
-        "projetos e aprendizados, publicados sem filtro.",
+        "Bastidores · Cod Rebel DJ",
+        "Bastidores do Cod Rebel DJ para DJs e profissionais da música: equipamentos, "
+        "aprendizados, projetos e o Grimório, meu caderno de campo.",
         SITE_URL + "grimorio.html",
-        "grimorio",
+        "bastidores",
         "",
         content,
+        sub="visao",
     )
 
 
@@ -771,10 +859,124 @@ def build_doc_page(doc: Doc, markdown: str, position: int, ordered: list[Doc]) -
         "%s · Grimório Cod Rebel DJ" % doc.title,
         doc.summary,
         "%sgrimorio/%s.html" % (SITE_URL, doc.slug),
-        "grimorio",
+        "bastidores",
         "../",
         content,
+        sub="grimorio",
     )
+
+
+# ---------------------------------------------------------------------------
+# Páginas escritas à mão: cabeçalho, rodapé e agenda
+# ---------------------------------------------------------------------------
+#
+# O conteúdo dessas páginas é escrito à mão, mas o cabeçalho e o rodapé saem
+# daqui, para o menu ser igual em todo lugar. A agenda da home e da página de
+# link na bio sai da tabela "## Agenda" de docs/shows.md.
+
+# (arquivo, prefixo de caminho, item ativo no menu, item ativo nos bastidores)
+HAND_PAGES = [
+    ("index.html", "", "inicio", None),
+    ("sobre.html", "", "sobre", None),
+    ("shows.html", "", "shows", None),
+    ("presskit.html", "", "presskit", None),
+    ("contato.html", "", "contato", None),
+    ("projetos.html", "", "bastidores", "projetos"),
+    ("projetos/bailao-do-rock/index.html", "../../", "bastidores", "projetos"),
+    ("projetos/sets/index.html", "../../", "bastidores", "projetos"),
+    ("apoie.html", "", "bastidores", "apoie"),
+]
+
+# Páginas que recebem a agenda entre os comentários abaixo.
+AGENDA_PAGES = ["index.html", "bio/index.html"]
+AGENDA_START = "<!-- agenda:inicio (gerado de docs/shows.md) -->"
+AGENDA_END = "<!-- agenda:fim -->"
+
+WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+RE_HEADER = re.compile(r'<header class="site-head">.*?</header>', re.S)
+RE_FOOTER = re.compile(r'<footer class="site-foot">.*?</footer>', re.S)
+RE_AGENDA_DATE = re.compile(r"(\d{2})/(\d{2})/(\d{4})(?:\s*·\s*(.+))?")
+
+
+def read_agenda() -> list[dict]:
+    """Linhas da tabela "## Agenda" de docs/shows.md, só datas de hoje em diante."""
+    source = ROOT / "docs" / "shows.md"
+    if not source.is_file():
+        return []
+    lines = source.read_text(encoding="utf-8").splitlines()
+    rows, inside = [], False
+    for line in lines:
+        if line.startswith("## "):
+            inside = line.strip().lower() == "## agenda"
+            continue
+        if not inside or not _is_table_row(line) or _is_table_sep(line):
+            continue
+        cells = _split_row(line)
+        if len(cells) < 5 or cells[0].lower() == "data":
+            continue
+        match = RE_AGENDA_DATE.match(cells[0])
+        if not match:
+            continue
+        day, month, year, hour = match.groups()
+        when = date(int(year), int(month), int(day))
+        if when.isoformat() < TODAY:
+            continue
+        rows.append({
+            "iso": when.isoformat(),
+            "day": "%s/%s" % (day, month),
+            "extra": " · ".join(x for x in (WEEKDAYS[when.weekday()], hour) if x),
+            "event": cells[1], "project": cells[2], "place": cells[3], "city": cells[4],
+        })
+    rows.sort(key=lambda row: row["iso"])
+    return rows
+
+
+def agenda_html(rows: list[dict]) -> str:
+    items = []
+    for row in rows:
+        items.append(f"""  <li class="agenda__item" data-date="{row['iso']}">
+    <p class="agenda__date"><b>{esc(row['day'])}</b> {esc(row['extra'])}</p>
+    <div>
+      <p class="agenda__title">{inline(row['event'])}</p>
+      <p class="agenda__meta">{inline(row['place'])} · {inline(row['city'])}</p>
+      <p class="agenda__meta">{inline(row['project'])}</p>
+    </div>
+  </li>""")
+    hidden = " hidden" if rows else ""
+    block = ('<ol class="agenda" data-agenda>\n%s\n</ol>\n'
+             '<p class="agenda__empty" data-agenda-empty%s>Nenhuma data confirmada agora. '
+             'Quando fechar, aparece aqui.</p>' % ("\n".join(items), hidden))
+    return accessible_band_name(block)
+
+
+def sync_hand_pages() -> list[Path]:
+    written = []
+    agenda = agenda_html(read_agenda())
+    for file_path, prefix, current, sub in HAND_PAGES:
+        target = ROOT / file_path
+        if not target.is_file():
+            print("AVISO: %s não existe" % file_path)
+            continue
+        text = target.read_text(encoding="utf-8")
+        new = RE_HEADER.sub(lambda _: site_header(prefix, current, sub), text, count=1)
+        new = RE_FOOTER.sub(lambda _: site_footer(prefix), new, count=1)
+        if new != text:
+            target.write_text(new, encoding="utf-8")
+            written.append(Path(file_path))
+    for file_path in AGENDA_PAGES:
+        target = ROOT / file_path
+        if not target.is_file():
+            continue
+        text = target.read_text(encoding="utf-8")
+        start, end = text.find(AGENDA_START), text.find(AGENDA_END)
+        if start < 0 or end < start:
+            print("AVISO: %s sem marcadores de agenda" % file_path)
+            continue
+        new = text[:start + len(AGENDA_START)] + "\n" + agenda + "\n" + text[end:]
+        if new != text:
+            target.write_text(new, encoding="utf-8")
+            written.append(Path(file_path))
+    return written
 
 
 # ---------------------------------------------------------------------------
@@ -783,6 +985,7 @@ def build_doc_page(doc: Doc, markdown: str, position: int, ordered: list[Doc]) -
 
 STATIC_PAGES = [
     ("index.html", ""),
+    ("bio/index.html", "bio/"),
     ("sobre.html", "sobre.html"),
     ("shows.html", "shows.html"),
     ("projetos.html", "projetos.html"),
@@ -844,6 +1047,8 @@ def main() -> int:
     index_target = ROOT / "grimorio.html"
     index_target.write_text(build_page_index(ordered), encoding="utf-8")
     written.append(index_target.relative_to(ROOT))
+
+    written.extend(sync_hand_pages())
 
     (ROOT / "sitemap.xml").write_text(build_sitemap(ordered), encoding="utf-8")
     (ROOT / "robots.txt").write_text(build_robots(), encoding="utf-8")
